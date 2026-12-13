@@ -92,6 +92,8 @@
   .peng .guide{animation:pgGuide 6s ease-in-out infinite;}
   .peng .spot{animation:pgSpot 6s ease-in-out infinite;}
   .peng .ok{transform-box:fill-box; transform-origin:center; animation:pgOk 6s ease-out infinite;}
+  .peng.still .walk, .peng.still .wad, .peng.still .flip{animation:none;}
+  .peng.still .ok{display:none;}
   .peng .blink{transform-box:fill-box; transform-origin:center; animation:pgBlink 3s infinite;}
   @keyframes pgWalk{0%{transform:translateX(-210px); opacity:0;} 6%{opacity:1;} 36%{transform:translateX(0);} 92%{transform:translateX(0); opacity:1;} 100%{transform:translateX(0); opacity:0;}}
   @keyframes pgWad{0%,8%,16%,24%,32%{transform:rotate(-7deg);} 4%,12%,20%,28%{transform:rotate(7deg);} 36%,100%{transform:rotate(0);}}
@@ -475,9 +477,9 @@
   }
 
   // Drawn penguin that waddles onto the floor mark to show where to stand
-  function penguinGuide(){
+  function penguinGuide(still){
     var navy = "#1E2233", orange = "#F5A524";
-    return '<svg class="peng" viewBox="0 0 300 340" role="img" aria-label="Penguin standing on the mark in front of the mirror">' +
+    return '<svg class="peng'+(still?' still':'')+'" viewBox="0 0 300 340" role="img" aria-label="Penguin standing on the mark in front of the mirror">' +
       '<ellipse class="spot guide" cx="150" cy="300" rx="64" ry="13" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="6 6"/>' +
       '<g fill="rgba(255,255,255,.3)"><ellipse cx="135" cy="300" rx="8" ry="4"/><ellipse cx="165" cy="300" rx="8" ry="4"/></g>' +
       '<g class="guide" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
@@ -771,7 +773,7 @@
     return '' +
       '<h1 class="screen-title">Scanning…</h1>' +
       '<p class="screen-sub">Hold still, this takes a few seconds.</p>' +
-      '<div class="mirror-frame">' + scanPhoto() + '<div class="scanline"></div>' +
+      '<div class="mirror-frame">' + penguinGuide(true) + '<div class="scanline"></div>' +
       '<div class="scan-status">'+msg+'</div></div>';
   }
 

@@ -1,6 +1,6 @@
 // Network first so updates show up; falls back to the saved copy when offline.
-const CACHE = "dressme-v1";
-const CORE = ["./", "./index.html", "./icon-180.png", "./icon-512.png", "./manifest.webmanifest"];
+const CACHE = "dressme-v2";
+const CORE = ["./", "./index.html", "./scan.jpg", "./icon-180.png", "./icon-512.png", "./manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));

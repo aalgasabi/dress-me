@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Dress Me</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dress Me">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,600;0,9..144,720;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#FFFFFF;
+    --ink-2:#FFFFFF;
+    --ink-3:#F6F1FD;
+    --paper:#231130;
+    --lilac:#7B3FC4;
+    --gold:#B48A2C;
+    --gold-soft:#E7CE8D;
+    --blush:#D98B6C;
+    --cool:#7FA0C2;
+    --bold:#9B3350;
+    --text-dim:#6F5F86;
+    --hair:rgba(35,17,48,.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(60% 50% at 50% 26%, rgba(167,112,224,.14), transparent 60%),
+      radial-gradient(90% 70% at 50% 100%, #150A1E 0%, var(--ink) 55%, #170B20 100%);
+    background-color:var(--ink);
+    color:var(--paper);
+    font-family:'Manrope',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;}
+  [hidden]{display:none!important;}
+  button,input,select{font-family:inherit;}
+  ::selection{background:var(--lilac); color:var(--ink);}
+
+  .stage{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding-block:36px;
+    padding-inline:16px;
+  }
+
+  .phone{
+    width:min(390px, 92vw);
+    height:min(844px, 86dvh);
+    background:linear-gradient(180deg, var(--ink-2), var(--ink));
+    border-radius:38px;
+    border:1px solid rgba(250,247,255,.08);
+    box-shadow:
+      0 50px 90px -30px rgba(0,0,0,.65),
+      0 0 0 1px rgba(250,247,255,.03) inset,
+      0 0 70px -12px rgba(167,112,224,.28);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    position:relative;
+  }
+
+  .topbar{
+    padding: calc(env(safe-area-inset-top,0px) + 16px) 20px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .brandrow{display:flex; align-items:baseline; gap:8px;}
+  .wordmark{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.08rem;
+    letter-spacing:.01em;
+    color:var(--paper);
+  }
+  .demo-badge{
+    font-family:'Space Mono',monospace;
+    font-size:.58rem;
+    letter-spacing:.09em;
+    color:var(--ink);
+    background:var(--lilac);
+    padding:2.5px 7px;
+    border-radius:20px;
+  }
+  .dots{display:flex; gap:6px;}
+  .dot{width:6px; height:6px; border-radius:50%; background:rgba(250,247,255,.16); transition:background .3s;}
+  .dot.active{background:var(--lilac);}
+  .dot.done{background:var(--text-dim);}
+
+  #screen{
+    flex:1;
+    overflow-y:auto;
+    padding: 6px 20px calc(env(safe-area-inset-bottom,0px) + 20px);
+    scrollbar-width:thin;
+  }
+
+  .tabbar{
+    display:flex;
+    flex-shrink:0;
+    border-top:1px solid var(--hair);
+    padding: 8px 3px calc(env(safe-area-inset-bottom,0px) + 8px);
+    background:rgba(10,5,16,.35);
+  }
+  .tab{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:.56rem;
+    letter-spacing:.01em;
+    padding:6px 0 4px;
+    cursor:pointer;
+    border-radius:10px;
+  }
+  .tab svg{width:17px; height:17px;}
+  .tab.active{color:var(--lilac);}
+  .tab:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid var(--lilac); outline-offset:2px;
+  }
+
+  h1.screen-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.4rem;
+    line-height:1.15;
+    text-wrap:balance;
+    margin: 10px 0 4px;
+    color:var(--paper);
+  }
+  p.screen-sub{
+    font-size:.85rem;
+    line-height:1.5;
+    color:var(--text-dim);
+    margin:0 0 18px;
+    max-width:32ch;
+  }
+
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:14px;
+    padding:13px 18px;
+    font-weight:700;
+    font-size:.88rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:var(--paper); color:var(--ink);}
+  .btn-ghost{background:transparent; border:1px solid rgba(250,247,255,.22); color:var(--paper);}
+  .btn-sm{width:auto; padding:8px 14px; font-size:.75rem; border-radius:10px;}
+  .btn[disabled]{opacity:.45; cursor:default;}
+
+  .mirror-frame{
+    position:relative;
+    border-radius:20px;
+    background:radial-gradient(120% 90% at 50% 0%, #442A66, #190D25 75%);
+    border:1px solid var(--hair);
+    height:280px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .mirror-frame::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(115deg, transparent 40%, rgba(250,247,255,.07) 50%, transparent 60%);
+    pointer-events:none;
+  }
+  .silhouette{width:92px; height:92px; color:rgba(250,247,255,.5);}
+  .scanline{
+    position:absolute; left:6%; right:6%; height:2px;
+    background:linear-gradient(90deg, transparent, var(--lilac), transparent);
+    box-shadow:0 0 16px 2px rgba(167,112,224,.65);
+    animation:sweep 1.6s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%{top:12%;} 50%{top:85%;} 100%{top:12%;}
+  }
+  .scan-status{
+    position:absolute; bottom:12px; left:0; right:0; text-align:center;
+    font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.05em; color:var(--lilac);
+  }
+  .consent{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:.74rem; color:var(--text-dim); line-height:1.4;
+    margin-bottom:16px;
+  }
+  .consent input{margin-top:3px;}
+
+  .swatchrow{display:flex; gap:10px; margin:10px 0 2px;}
+  .swatch{display:flex; flex-direction:column; align-items:center; gap:6px; flex:1;}
+  .swatch-dot{width:34px; height:34px; border-radius:50%; border:2px solid rgba(250,247,255,.22);}
+  .swatch span{font-family:'Space Mono',monospace; font-size:.6rem; color:var(--text-dim); letter-spacing:.03em;}
+
+  .result-card{
+    background:var(--ink-3); border:1px solid var(--hair); border-radius:16px; padding:16px; margin-bottom:14px;
+  }
+  .result-label{font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:.08em; color:var(--lilac); text-transform:uppercase; margin-bottom:4px;}
+  .result-value{font-family:'Fraunces',serif; font-size:1.05rem; margin:0 0 2px;}
+
+  .pick-row{display:flex; gap:10px; margin-top:8px;}
+  .pick-item{
+    flex:1; background:var(--ink); border:1px solid var(--hair); border-radius:12px;
+    padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .pick-item svg{width:30px; height:30px;}
+  .pick-item span{font-size:.68rem; color:var(--text-dim); text-align:center;}
+
+  .today-hero{
+    background:linear-gradient(165deg, var(--ink-3), var(--ink-2));
+    border:1px solid var(--hair); border-radius:18px; padding:18px; margin-bottom:14px;
+  }
+  .vibe-tag{font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.07em; color:var(--lilac); text-transform:uppercase;}
+  .outfit-row{display:flex; gap:10px; margin:14px 0 4px; overflow-x:auto; padding-bottom:2px;}
+  .outfit-piece{
+    flex:0 0 auto; width:84px; background:var(--ink); border:1px solid var(--hair); border-radius:14px;
+    padding:10px 8px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
+  }
+  .outfit-piece .thumb{width:52px; height:52px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:rgba(250,247,255,.05); overflow:hidden;}
+  .outfit-piece .thumb img{width:100%; height:100%; object-fit:cover;}
+  .outfit-piece .thumb svg{width:30px; height:30px;}
+  .outfit-piece .pname{font-size:.66rem; line-height:1.25;}
+
+  .btnrow{display:flex; gap:10px; margin-top:14px;}
+
+  .closet-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
+  .garment-card{
+    background:var(--ink-3); border:1px solid var(--hair); border-radius:14px; padding:10px;
+    display:flex; flex-direction:column; gap:7px; position:relative;
+  }
+  .garment-thumb{aspect-ratio:1; border-radius:10px; background:rgba(250,247,255,.05); display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .garment-thumb img{width:100%; height:100%; object-fit:cover;}
+  .garment-thumb svg{width:34px; height:34px;}
+  .garment-name{font-size:.76rem; font-weight:600;}
+  .chiprow{display:flex; gap:5px; flex-wrap:wrap;}
+  .chip{font-family:'Space Mono',monospace; font-size:.56rem; letter-spacing:.03em; padding:2px 6px; border-radius:6px;}
+  .chip-cat{background:rgba(250,247,255,.12); color:var(--paper);}
+  .chip-match{background:var(--lilac); color:var(--ink);}
+  .chip-kind{background:rgba(250,247,255,.1); color:var(--text-dim); letter-spacing:.06em;}
+  .chip-flatter{background:rgba(250,247,255,.08); color:var(--paper); border:1px solid var(--hair);}
+  .rm-btn{
+    position:absolute; top:7px; right:7px; width:20px; height:20px; border-radius:50%;
+    background:rgba(10,5,16,.5); border:1px solid var(--hair); color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center; font-size:.65rem; cursor:pointer; padding:0;
+  }
+
+  .add-card{
+    border:1px dashed rgba(250,247,255,.25); border-radius:14px; padding:12px; margin-bottom:16px;
+  }
+  .add-card summary{cursor:pointer; font-weight:700; font-size:.82rem; list-style:none; display:flex; align-items:center; gap:8px;}
+  .add-card summary::-webkit-details-marker{display:none;}
+  .field{margin-top:10px;}
+  .field label{display:block; font-size:.66rem; color:var(--text-dim); margin-bottom:4px; letter-spacing:.02em;}
+  .field input[type="text"], .field select{
+    width:100%; background:var(--ink); border:1px solid var(--hair); border-radius:10px; color:var(--paper);
+    padding:9px 10px; font-size:.82rem;
+  }
+  .file-row{display:flex; align-items:center; gap:10px; margin-top:10px;}
+  .file-thumb{width:44px; height:44px; border-radius:9px; background:var(--ink); border:1px solid var(--hair); overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .file-thumb img{width:100%; height:100%; object-fit:cover;}
+  .file-label{
+    font-size:.72rem; color:var(--lilac); border:1px solid rgba(167,112,224,.45); border-radius:10px;
+    padding:8px 12px; cursor:pointer;
+  }
+  .file-label input{display:none;}
+
+  .empty{
+    text-align:center; padding:34px 12px; color:var(--text-dim); font-size:.82rem;
+  }
+  .empty svg{width:40px; height:40px; margin-bottom:10px; opacity:.5;}
+
+  .saved-card{
+    background:var(--ink-3); border:1px solid var(--hair); border-radius:14px; padding:12px; margin-bottom:10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .saved-thumbs{display:flex; margin-right:2px;}
+  .saved-thumbs .thumb{
+    width:38px; height:38px; border-radius:8px; background:var(--ink); border:2px solid var(--ink-3);
+    display:flex; align-items:center; justify-content:center; overflow:hidden; margin-left:-10px;
+  }
+  .saved-thumbs .thumb:first-child{margin-left:0;}
+  .saved-thumbs svg{width:20px; height:20px;}
+  .saved-meta{flex:1; min-width:0;}
+  .saved-meta .snames{font-size:.78rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .saved-meta .sdate{font-family:'Space Mono',monospace; font-size:.6rem; color:var(--text-dim);}
+
+  .pricing-card{
+    background:var(--ink-3); border:1px solid var(--hair); border-radius:16px; padding:18px; margin-bottom:12px;
+  }
+  .pricing-card.featured{border-color:rgba(212,175,83,.45); box-shadow:0 0 0 1px rgba(212,175,83,.18) inset;}
+  .ptier{font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.08em; color:var(--lilac); text-transform:uppercase;}
+  .ptier-gold{color:var(--gold);}
+  .pprice{font-family:'Fraunces',serif; font-size:1.7rem; margin:4px 0; font-variant-numeric:tabular-nums;}
+  .pprice span{font-family:'Manrope',sans-serif; font-size:.68rem; color:var(--text-dim); font-weight:500;}
+  .pfeat{list-style:none; margin:10px 0 14px; padding:0; display:flex; flex-direction:column; gap:7px;}
+  .pfeat li{font-size:.78rem; color:var(--paper); display:flex; gap:8px; align-items:flex-start;}
+  .pfeat li svg{width:14px; height:14px; margin-top:2px; flex-shrink:0;}
+  .segmented{display:flex; background:var(--ink); border-radius:10px; padding:3px; margin-bottom:12px; border:1px solid var(--hair);}
+  .segmented button{flex:1; background:none; border:none; color:var(--text-dim); font-size:.72rem; padding:7px 0; border-radius:8px; cursor:pointer;}
+  .segmented button.on{background:var(--ink-3); color:var(--paper); font-weight:700;}
+
+  .store-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:18px 0 2px;}
+  .store-name{font-family:'Fraunces',serif; font-weight:600; font-size:.95rem;}
+  .store-sub{font-family:'Space Mono',monospace; font-size:.6rem; color:var(--text-dim); margin:2px 0 10px;}
+  .store-item{display:flex; align-items:center; gap:10px; background:var(--ink-3); border:1px solid var(--hair); border-radius:12px; padding:9px 10px; margin-bottom:8px;}
+  .si-thumb{width:36px; height:36px; border-radius:8px; background:rgba(250,247,255,.05); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .si-thumb svg{width:22px; height:22px;}
+  .si-meta{flex:1; min-width:0;}
+  .si-name{font-size:.76rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .si-sub{display:flex; gap:5px; margin-top:4px; flex-wrap:wrap;}
+  .si-right{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;}
+  .si-price{font-family:'Space Mono',monospace; font-size:.72rem; font-variant-numeric:tabular-nums;}
+  .store-divider{height:1px; background:var(--hair); margin:14px 0;}
+
+  .tryon-stack{position:relative; width:140px; height:160px; display:flex; align-items:center; justify-content:center;}
+  .tryon-stack .silhouette{position:absolute; opacity:.32; width:100px; height:100px;}
+  .tryon-garment{position:absolute; width:92px; height:92px; display:flex; align-items:center; justify-content:center;}
+  .tryon-garment svg{width:100%; height:100%;}
+  .concept-badge{position:absolute; top:10px; right:10px; font-family:'Space Mono',monospace; font-size:.55rem; letter-spacing:.07em; background:var(--lilac); color:var(--ink); padding:3px 7px; border-radius:20px;}
+
+  .chip-warn{background:transparent; color:var(--text-dim); border:1px dashed rgba(250,247,255,.3);}
+  .combos .combo{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--hair);}
+  .combos .combo:first-child{border-top:none;}
+  .combo-pair{display:flex; flex-shrink:0;}
+  .combo-pair i{width:24px; height:24px; border-radius:50%; border:2px solid var(--ink-3); display:block;}
+  .combo-pair i+i{margin-left:-8px;}
+  .combo span{font-size:.76rem; color:var(--paper); line-height:1.35;}
+  .profile-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; margin-top:8px;}
+  .profile-grid b{display:block; font-family:'Fraunces',serif; font-weight:600; font-size:.92rem;}
+  .profile-grid small{font-size:.64rem; color:var(--text-dim);}
+  .score-note{font-size:.72rem; color:var(--text-dim); margin:10px 0 0; line-height:1.45;}
+
+  .tryon-frame{height:350px; align-items:flex-start; padding-top:10px;}
+  .tryon-frame .fig{height:305px; width:auto; position:relative; z-index:1;}
+  .tryon-frame .scan-status{z-index:2; text-shadow:0 1px 6px rgba(0,0,0,.6);}
+  .scanline.once{animation:sweepOnce 1.2s ease-out 1 forwards; z-index:2;}
+  @keyframes sweepOnce{0%{top:4%; opacity:1;} 90%{top:92%; opacity:1;} 100%{top:92%; opacity:0;}}
+
+  .toast{
+    position:absolute; left:16px; right:16px; bottom:18px;
+    background:var(--paper); color:var(--ink); border-radius:12px; padding:11px 14px;
+    font-size:.78rem; font-weight:600; text-align:center;
+    box-shadow:0 12px 30px -8px rgba(0,0,0,.5);
+    transform:translateY(12px); opacity:0; pointer-events:none;
+    transition:transform .25s ease, opacity .25s ease;
+    z-index:20;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+
+  .credit{
+    font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.05em; color:var(--text-dim);
+    text-align:center; max-width:390px;
+  }
+
+  /* Light theme: white surfaces, purple as the brand color */
+  body{background:radial-gradient(70% 50% at 50% 18%, rgba(123,63,196,.10), transparent 65%), #F8F5FC; background-color:#F8F5FC;}
+  .phone{background:#fff; border:1px solid rgba(123,63,196,.16); box-shadow:0 40px 80px -30px rgba(60,20,110,.28), 0 0 0 6px rgba(123,63,196,.06);}
+  .wordmark{color:var(--lilac);}
+  .dot{background:rgba(35,17,48,.14);}
+  .dot.done{background:#B9A4DA;}
+  .tabbar{background:#fff; border-top-color:rgba(35,17,48,.08);}
+  .btn-primary{background:var(--lilac); color:#fff;}
+  .btn-ghost{border-color:rgba(123,63,196,.35); color:var(--lilac);}
+  .mirror-frame{background:radial-gradient(120% 90% at 50% 0%, #8A55D0, #3A1E66 78%); border-color:transparent;}
+  .silhouette{color:rgba(255,255,255,.6);}
+  .scan-status{color:#EBDDFF;}
+  .scanline{background:linear-gradient(90deg, transparent, #E2CCFF, transparent); box-shadow:0 0 16px 2px rgba(200,160,255,.7);}
+  .concept-badge{background:#fff; color:var(--lilac);}
+  .swatch-dot{border-color:rgba(35,17,48,.12);}
+  .result-card,.today-hero,.garment-card,.saved-card,.pricing-card,.store-item{box-shadow:0 1px 2px rgba(35,17,48,.04);}
+  .chip-cat{background:rgba(35,17,48,.07);}
+  .chip-kind{background:rgba(123,63,196,.10); color:var(--lilac);}
+  .chip-flatter{background:#fff;}
+  .chip-warn{border-color:rgba(35,17,48,.25);}
+  .outfit-piece .thumb,.garment-thumb,.si-thumb{background:rgba(123,63,196,.07);}
+  .add-card{border-color:rgba(123,63,196,.35);}
+  .file-label{border-color:rgba(123,63,196,.45);}
+  .rm-btn{background:#fff;}
+  .pricing-card.featured{border-color:rgba(180,138,44,.5);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important;}
+  }
+
+  /* iPhone home-screen app: the app fills the whole screen instead of sitting in a phone frame */
+  body{-webkit-tap-highlight-color:transparent;}
+  @media (max-width:520px){
+    html,body{height:100%; overflow:hidden;}
+    body{background:#fff;}
+    .stage{padding:0; gap:0; height:100%; min-height:0;}
+    .phone{width:100vw; height:100vh; height:100dvh; border-radius:0; border:none; box-shadow:none;}
+    .credit{display:none;}
+    #screen{-webkit-overflow-scrolling:touch; overscroll-behavior:contain;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone">
+    <div class="topbar">
+      <div class="brandrow">
+        <span class="wordmark">Dress Me</span>
+        <span class="demo-badge">DEMO</span>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div id="screen"></div>
+    <div class="tabbar" id="tabbar" hidden></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <p class="credit">DRESS ME &middot; MOUJ TANK &middot; COB 200 &middot; KUWAIT<br>Interactive concept demo &mdash; not the finished product.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "dressme_demo_v1";
+
+  var FAMILY_COLOR = { neutral:"#B9ABA0", warm:"#D98B6C", cool:"#7FA0C2", bold:"#9B3350" };
+  var FAMILY_LABEL = { neutral:"Neutral", warm:"Warm", cool:"Cool", bold:"Bold" };
+  var FAMILY_TEXT = { neutral:"#231130", warm:"#231130", cool:"#231130", bold:"#FFFFFF" };
+  var CATEGORY_LABEL = { top:"Top", bottom:"Bottom", dress:"Dress", outerwear:"Outerwear", shoes:"Shoes", accessory:"Accessory" };
+
+  // Five classic silhouette groupings used in fashion styling guidance
+  // (bust/waist/hip proportion-based), applied here to both closet
+  // outfit suggestions and the shopping picks below.
+  var BODY_TYPES = {
+    hourglass:{ label:"Hourglass", tip:"Your bust and hips are balanced with a defined waist — wrap styles, belts, and fitted pieces that follow your waistline are your best friend.", flatters:["Wrap dresses","Belted waists","Fitted blazers"], avoid:"Boxy, shapeless cuts", preferCategory:"dress" },
+    pear:{ label:"Pear", tip:"Your hips are fuller than your shoulders — structured shoulders and A-line or wide-leg bottoms create balance.", flatters:["A-line skirts","Structured shoulders","Wide-leg trousers"], avoid:"Skinny fits and clingy hip fabric", preferCategory:"top-bottom" },
+    apple:{ label:"Apple", tip:"Fullness sits around your middle — empire waistlines and flowy fabrics skim rather than cling.", flatters:["Empire waists","V-necks","Flowy dresses"], avoid:"Tight waistbands and boxy crops", preferCategory:"dress" },
+    invertedTriangle:{ label:"Inverted Triangle", tip:"Your shoulders are broader than your hips — soft necklines and fuller-volume bottoms balance your frame.", flatters:["Soft draped tops","Wide-leg trousers","A-line skirts"], avoid:"Shoulder detail and skinny bottoms", preferCategory:"top-bottom" },
+    rectangle:{ label:"Rectangle", tip:"Your shoulders, waist and hips read as balanced — peplum, belts and layering create definition.", flatters:["Peplum tops","Belted dresses","Cropped jackets"], avoid:"Straight, shapeless shift dresses", preferCategory:"top-bottom" }
+  };
+  var BODY_TYPE_KEYS = Object.keys(BODY_TYPES);
+
+  // Demo scan profile used for the pitch: the '90s Clueless look.
+  var DEMO_PROFILE = {
+    label:"The Clueless look",
+    hair:"Golden blonde",
+    skinDepth:"fair", undertone:"warm", season:"Light Spring",
+    heightCm:168, heightText:"5'6\" · 168 cm",
+    bodyType:"rectangle",
+    palette:[["BUTTER","#F3D77A"],["BLUSH","#F2B8A8"],["CAMEL","#C9A27A"],["AQUA","#8FD3C7"]],
+    combos:[
+      { a:["Butter yellow","#F3D77A"], b:["Crisp white","#FFFFFF"], note:"The signature plaid-suit pairing: soft yellow lights up fair, warm skin" },
+      { a:["Blush pink","#F2B8A8"], b:["Cream","#F6EFE2"], note:"Light and warm, echoes golden-blonde hair" },
+      { a:["Light camel","#C9A27A"], b:["Butter yellow","#F3D77A"], note:"Tonal warm neutrals for school or work" },
+      { a:["Aqua","#8FD3C7"], b:["Cream","#F6EFE2"], note:"Your one cool accent: keep it light, not dark" }
+    ],
+    avoidColors:"head-to-toe black and dark jewel tones, which overpower fair skin"
+  };
+
+  var SKIN_LABEL = { fair:"Fair", light:"Light", medium:"Medium", tan:"Tan", deep:"Deep" };
+  var UNDERTONE_LABEL = { warm:"warm undertone", cool:"cool undertone", neutral:"neutral undertone" };
+
+  // Skin tone: undertone decides warm vs cool families; depth decides how strong a color it can carry.
+  function colorFit(family, p){
+    if(!p) return 0;
+    if(family === "neutral") return 1;
+    if(family === "bold") return (p.skinDepth === "fair" || p.skinDepth === "light") ? -1 : 2;
+    if(p.undertone === "neutral") return 1;
+    return family === p.undertone ? 2 : 0;
+  }
+
+  // Height: petite / average / tall bands decide which lengths and cuts work.
+  function heightBand(cm){ return cm < 160 ? "petite" : (cm > 172 ? "tall" : "average"); }
+  var HEIGHT_RULES = {
+    petite:{ label:"Petite", good:["cropped","highwaist","mini"], avoid:["maxi","oversized","longline"], tip:"Cropped and high-waisted pieces lengthen your legs; skip floor-length and oversized cuts." },
+    average:{ label:"Average height", good:["midi","highwaist","cropped","mini"], avoid:[], tip:"At your height most lengths work; cropped layers, high waists and short pleated hems keep you looking balanced." },
+    tall:{ label:"Tall", good:["maxi","wide","longline","oversized"], avoid:["cropped"], tip:"Long lines suit you: maxi dresses, wide legs and longline coats." }
+  };
+  function itemFits(item){
+    if(item.fit) return item.fit;
+    var n = item.name.toLowerCase(), t = [];
+    if(/maxi/.test(n)) t.push("maxi");
+    if(/midi/.test(n)) t.push("midi");
+    if(/mini/.test(n)) t.push("mini");
+    if(/crop/.test(n)) t.push("cropped");
+    if(/wide/.test(n)) t.push("wide");
+    if(/high.?waist/.test(n)) t.push("highwaist");
+    if(/trench|longline|coat/.test(n)) t.push("longline");
+    if(/oversized|boyfriend/.test(n)) t.push("oversized");
+    return t;
+  }
+  function heightFit(item, p){
+    if(!p) return 0;
+    var r = HEIGHT_RULES[heightBand(p.heightCm)], s = 0;
+    itemFits(item).forEach(function(x){ if(r.good.indexOf(x)!==-1) s+=1; if(r.avoid.indexOf(x)!==-1) s-=2; });
+    return s;
+  }
+  var SHAPE_WORDS = {
+    hourglass:/wrap|belt|fitted|bodycon|tailored/,
+    pear:/a-line|wide|structured|blazer|pleat/,
+    apple:/empire|v-neck|flowy|draped|maxi/,
+    invertedTriangle:/draped|wide|a-line|pleat|v-neck/,
+    rectangle:/peplum|belt|crop|pleat|wrap|blazer|plaid/
+  };
+  function shapeFit(item, p){
+    if(!p) return 0;
+    if(item.bestFor) return item.bestFor.indexOf(p.bodyType)!==-1 ? 2 : 0;
+    return SHAPE_WORDS[p.bodyType].test(item.name.toLowerCase()) ? 2 : 0;
+  }
+  function itemScore(item, p){ return shapeFit(item,p) + colorFit(item.family,p) + heightFit(item,p); }
+
+  // Store catalogue: 3 Kuwait boutique branches the mirror can route you to,
+  // plus 2 online retailers popular with shoppers in Kuwait.
+  var STORES = [
+    { id:"zara", name:"Zara", kind:"instore", location:"The Avenues Mall — Phase 2, Level 1", items:[
+      { name:"Satin Wrap Midi Dress", category:"dress", family:"neutral", price:19, bestFor:["hourglass","apple"] },
+      { name:"Structured Shoulder Blazer", category:"outerwear", family:"neutral", price:25, bestFor:["pear","invertedTriangle","rectangle"] },
+      { name:"Wide-Leg Tailored Trousers", category:"bottom", family:"neutral", price:15, bestFor:["pear","invertedTriangle","apple"] },
+      { name:"Yellow Plaid Cropped Blazer", category:"outerwear", family:"warm", price:24, bestFor:["rectangle","pear"], fit:["cropped"] }
+    ]},
+    { id:"bershka", name:"Bershka", kind:"instore", location:"360 Mall — Ground Floor", items:[
+      { name:"Peplum Knit Top", category:"top", family:"bold", price:8, bestFor:["rectangle","apple"] },
+      { name:"High-Waist Mom Jeans", category:"bottom", family:"neutral", price:11, bestFor:["hourglass","pear"] },
+      { name:"Belted Shirt Dress", category:"dress", family:"warm", price:14, bestFor:["rectangle","hourglass"], fit:["midi"] },
+      { name:"Plaid Pleated Mini Skirt", category:"bottom", family:"warm", price:9, bestFor:["rectangle","invertedTriangle"], fit:["mini","highwaist"] }
+    ]},
+    { id:"mango", name:"Mango", kind:"instore", location:"Al Kout Mall — Fahaheel", items:[
+      { name:"Empire-Waist Linen Dress", category:"dress", family:"neutral", price:22, bestFor:["apple","invertedTriangle"] },
+      { name:"V-Neck Draped Blouse", category:"top", family:"cool", price:12, bestFor:["apple","invertedTriangle"] }
+    ]},
+    { id:"shein", name:"SHEIN", kind:"online", shipping:"Ships to Kuwait in 7–12 days", items:[
+      { name:"A-Line Pleated Skirt", category:"bottom", family:"warm", price:6, bestFor:["pear","invertedTriangle"] },
+      { name:"Bodycon Ribbed Dress", category:"dress", family:"bold", price:7, bestFor:["hourglass"] },
+      { name:"Oversized Boyfriend Blazer", category:"outerwear", family:"neutral", price:9, bestFor:["rectangle","pear"] }
+    ]},
+    { id:"namshi", name:"Namshi", kind:"online", shipping:"Ships to Kuwait in 2–4 days", items:[
+      { name:"Wrap Front Jumpsuit", category:"dress", family:"neutral", price:16, bestFor:["hourglass","rectangle"] },
+      { name:"Flowy Tiered Maxi Dress", category:"dress", family:"warm", price:13, bestFor:["apple","pear"] },
+      { name:"Butter Yellow Cropped Cardigan", category:"outerwear", family:"warm", price:12, bestFor:["rectangle","apple"], fit:["cropped"] }
+    ]}
+  ];
+
+  function uid(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function seedCloset(){
+    return [
+      { id: uid(), name:"Navy Tailored Blazer", category:"outerwear", family:"neutral", photo:null },
+      { id: uid(), name:"Cream Wide-Leg Trousers", category:"bottom", family:"neutral", photo:null },
+      { id: uid(), name:"Gold Silk Blouse", category:"top", family:"warm", photo:null },
+      { id: uid(), name:"Camel Midi Dress", category:"dress", family:"warm", photo:null },
+      { id: uid(), name:"Sky Blouse", category:"top", family:"cool", photo:null },
+      { id: uid(), name:"White Trousers", category:"bottom", family:"neutral", photo:null },
+      { id: uid(), name:"Emerald Wrap Dress", category:"dress", family:"bold", photo:null },
+      { id: uid(), name:"Beige Trench Coat", category:"outerwear", family:"neutral", photo:null },
+      { id: uid(), name:"Blush Pleated Skirt", category:"bottom", family:"warm", photo:null },
+      { id: uid(), name:"Black Ankle Boots", category:"shoes", family:"neutral", photo:null },
+      { id: uid(), name:"Gold Drop Earrings", category:"accessory", family:"warm", photo:null },
+      { id: uid(), name:"Rust Knit Cardigan", category:"outerwear", family:"warm", photo:null }
+    ];
+  }
+
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && parsed.closet && parsed.closet.length) return parsed;
+      }
+    }catch(e){}
+    return { closet: seedCloset(), savedLooks: [] };
+  }
+
+  function saveStore(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({ closet: state.closet, savedLooks: state.savedLooks }));
+    }catch(e){}
+  }
+
+  var boot = loadStore();
+
+  var state = {
+    phase: "mirror-idle",
+    appTab: "today",
+    closet: boot.closet,
+    savedLooks: boot.savedLooks,
+    todayLook: null,
+    bodyType: null,
+    profile: null,
+    shopPreview: null,
+    pricePeriod: "monthly",
+    pendingPhoto: null,
+    scanStep: 0
+  };
+
+  var SCAN_STEPS = ["Reading proportions…", "Measuring height…", "Reading skin tone & undertone…", "Matching body shape…", "Building your color combos…"];
+
+  function icon(type, color){
+    color = color || "#FAF7FF";
+    var svgs = {
+      top: '<path d="M16 6 L7 13 L11 19 L16 15 V42 H32 V15 L37 19 L41 13 L32 6 Q24 12 16 6 Z" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/>',
+      bottom: '<path d="M14 5 H34 V21 L24 29 L14 21 Z" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/><rect x="14" y="20" width="9" height="23" rx="1.5" fill="none" stroke="'+color+'" stroke-width="2"/><rect x="25" y="20" width="9" height="23" rx="1.5" fill="none" stroke="'+color+'" stroke-width="2"/>',
+      dress: '<path d="M24 4 L19 9 L14 42 H34 L29 9 Z" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/>',
+      outerwear: '<path d="M16 6 L7 13 L11 19 L16 15 V42 H32 V15 L37 19 L41 13 L32 6 Q24 12 16 6 Z" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/><line x1="24" y1="15" x2="24" y2="41" stroke="'+color+'" stroke-width="1.5"/><line x1="18" y1="8" x2="23" y2="14" stroke="'+color+'" stroke-width="1.5"/><line x1="30" y1="8" x2="25" y2="14" stroke="'+color+'" stroke-width="1.5"/>',
+      shoes: '<path d="M6 37 H19 Q23 37 27 33 L34 29 Q41 27 43 31 Q45 35 38 37 Z" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/>',
+      accessory: '<polygon points="24,6 35,19 24,42 13,19" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/><line x1="13" y1="19" x2="35" y2="19" stroke="'+color+'" stroke-width="1.5"/>'
+    };
+    return '<svg viewBox="0 0 48 48">'+(svgs[type]||svgs.top)+'</svg>';
+  }
+
+  function familyChip(family){
+    return '<span class="chip" style="background:'+FAMILY_COLOR[family]+';color:'+FAMILY_TEXT[family]+'">'+FAMILY_LABEL[family]+'</span>';
+  }
+
+  function navIcon(name){
+    var svgs = {
+      closet: '<path d="M4 9 L12 3 Q16 7 16 3 Q16 7 20 3 L28 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><line x1="16" y1="3" x2="16" y2="14" stroke="currentColor" stroke-width="1.6"/><path d="M3 14 H29 L27 25 H5 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+      today: '<circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6"><line x1="16" y1="2" x2="16" y2="5"/><line x1="16" y1="27" x2="16" y2="30"/><line x1="2" y1="16" x2="5" y2="16"/><line x1="27" y1="16" x2="30" y2="16"/><line x1="6" y1="6" x2="8" y2="8"/><line x1="24" y1="24" x2="26" y2="26"/><line x1="26" y1="6" x2="24" y2="8"/><line x1="8" y1="24" x2="6" y2="26"/></g>',
+      shop: '<path d="M9 11 L11 5 Q16 1 21 5 L23 11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 11 H26 L24 29 H8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+      saved: '<path d="M8 4 H24 V29 L16 23 L8 29 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+      upgrade: '<polygon points="16,3 20,13 30,13 22,19 25,29 16,23 7,29 10,19 2,13 12,13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+    };
+    return '<svg viewBox="0 0 32 32">'+svgs[name]+'</svg>';
+  }
+
+  function silhouette(){
+    return '<svg class="silhouette" viewBox="0 0 100 160" fill="none" stroke="currentColor" stroke-width="2.2">' +
+      '<circle cx="50" cy="24" r="18"/>' +
+      '<path d="M18 150 L24 86 Q24 64 50 64 Q76 64 76 86 L82 150" stroke-linejoin="round"/>' +
+      '</svg>';
+  }
+
+  // ---------- outfit logic ----------
+  function compatibleSet(items){
+    var fams = {};
+    for(var i=0;i<items.length;i++){
+      if(items[i].family !== "neutral") fams[items[i].family] = true;
+    }
+    return Object.keys(fams).length <= 1;
+  }
+  function byCat(list, cat){ return list.filter(function(i){ return i.category === cat; }); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  // Weighted pick: pieces that suit shape + skin tone + height are chosen more often.
+  function pickBest(arr){
+    var p = state.profile;
+    if(!p) return pick(arr);
+    var w = arr.map(function(i){ return Math.max(0.15, 1 + itemScore(i,p)); });
+    var total = w.reduce(function(a,b){ return a+b; }, 0), r = Math.random()*total;
+    for(var k=0;k<arr.length;k++){ r -= w[k]; if(r<=0) return arr[k]; }
+    return arr[arr.length-1];
+  }
+
+  function bestOutfit(){
+    var best = null, bestScore = -Infinity;
+    for(var n=0;n<60;n++){
+      var o = buildOutfit(state.closet, [], state.bodyType);
+      if(!o) continue;
+      var s = o.reduce(function(a,i){ return a + itemScore(i, state.profile); }, 0);
+      if(s > bestScore){ best = o; bestScore = s; }
+    }
+    return best;
+  }
+
+  function comboList(p){
+    return '<div class="combos">' + p.combos.map(function(c){
+      return '<div class="combo"><div class="combo-pair"><i style="background:'+c.a[1]+'"></i><i style="background:'+c.b[1]+'"></i></div>' +
+        '<span><b>'+c.a[0]+' + '+c.b[0]+'</b><br><small style="color:var(--text-dim)">'+c.note+'</small></span></div>';
+    }).join("") + '</div>';
+  }
+
+  // ---------- AI fit preview: still demo figure with the shop item drawn on ----------
+  function garmentFill(item){
+    var n = item.name.toLowerCase();
+    if(/plaid/.test(n)) return "url(#dmPlaid)";
+    if(/yellow|butter/.test(n)) return "#F1D36B";
+    if(/jeans/.test(n)) return "#6F8FB8";
+    return ({ neutral:"#DCCFBE", warm:"#D98B6C", cool:"#8FB0D0", bold:"#A23A58" })[item.family];
+  }
+
+  function garmentSVG(item){
+    var n = item.name.toLowerCase(), F = garmentFill(item), fits = itemFits(item);
+    var st = ' fill="'+F+'" stroke="rgba(0,0,0,.28)" stroke-width="1" stroke-linejoin="round"';
+    var line = function(d){ return '<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1"/>'; };
+    var TOP = 'M72,90 Q100,102 128,90 L136,104 L128,114 L123,172 L77,172 L72,114 L64,104 Z';
+    var WIDE = 'M77,165 L123,165 L132,352 L104,352 L100,212 L96,352 L68,352 Z';
+    var out = '';
+    if(item.category === "top"){
+      out += '<path d="'+TOP+'"'+st+'/>';
+      if(/peplum/.test(n)) out += '<path d="M77,158 L123,158 L133,184 L67,184 Z"'+st+'/>';
+      if(/v-neck/.test(n)) out += '<path d="M91,93 L100,114 L109,93 Z" fill="#F6DCC8"/>';
+      if(/draped/.test(n)) out += line('M84,110 Q100,124 116,110') + line('M82,128 Q100,142 118,128');
+      if(/knit/.test(n)) out += line('M78,166 L122,166') + line('M78,169 L122,169');
+    } else if(item.category === "bottom"){
+      if(/skirt/.test(n) && fits.indexOf("mini") !== -1){
+        out += '<path d="M77,165 L123,165 L134,226 L66,226 Z"'+st+'/>';
+        [84,92,100,108,116].forEach(function(x){ out += line('M'+x+',172 L'+(x+(x-100)*0.35)+',226'); });
+      } else if(/skirt/.test(n)){
+        out += '<path d="M77,165 L123,165 L142,292 L58,292 Z"'+st+'/>';
+        [82,91,100,109,118].forEach(function(x){ out += line('M'+x+',172 L'+(x+(x-100)*0.7)+',292'); });
+      } else if(/wide/.test(n)){
+        out += '<path d="'+WIDE+'"'+st+'/>' + line('M100,170 L100,212');
+      } else {
+        out += '<path d="M77,165 L123,165 L121,350 L103,350 L100,215 L97,350 L79,350 Z"'+st+'/>' + line('M100,170 L100,215') + line('M80,176 Q88,182 92,172') + line('M120,176 Q112,182 108,172');
+      }
+      out += '<rect x="77" y="163" width="46" height="6" fill="'+F+'" stroke="rgba(0,0,0,.3)" stroke-width="1"/>';
+    } else if(item.category === "dress"){
+      if(/jumpsuit/.test(n)){
+        out += '<path d="'+WIDE+'"'+st+'/>' + '<path d="M78,90 Q100,102 122,90 L125,118 L122,172 L78,172 L75,118 Z"'+st+'/>' + line('M80,94 L121,166');
+      } else {
+        var H = fits.indexOf("maxi")!==-1 || /maxi/.test(n) ? 352 : (/bodycon/.test(n) ? 236 : 290);
+        var w = /bodycon/.test(n) ? 22 : (H > 300 ? 44 : 38);
+        out += '<path d="M78,90 Q100,102 122,90 L125,118 L121,165 L'+(100+w)+','+H+' L'+(100-w)+','+H+' L79,165 L75,118 Z"'+st+'/>';
+        if(/wrap/.test(n)) out += line('M80,94 L121,166') + line('M121,166 L134,'+H);
+        if(/belt/.test(n)) out += '<rect x="78" y="158" width="44" height="8" fill="rgba(0,0,0,.35)"/>';
+        if(/empire/.test(n)) out += line('M76,124 Q100,130 124,124');
+        if(/tiered/.test(n)) out += line('M70,230 L130,230') + line('M62,292 L138,292');
+        if(/shirt/.test(n)) out += line('M100,98 L100,165') + '<path d="M90,92 L100,104 L110,92" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>';
+      }
+    } else if(item.category === "outerwear"){
+      var L = fits.indexOf("cropped")!==-1 ? 170 : (fits.indexOf("longline")!==-1 ? 262 : 208);
+      var o = fits.indexOf("oversized")!==-1 ? 5 : 0;
+      out += '<path d="M'+(74-o)+',89 L'+(61-o)+',100 L'+(53-o)+',198 L'+(66-o)+',200 L72,140 L'+(76-o)+',112 Z"'+st+'/>';
+      out += '<path d="M'+(126+o)+',89 L'+(139+o)+',100 L'+(147+o)+',198 L'+(134+o)+',200 L128,140 L'+(124+o)+',112 Z"'+st+'/>';
+      out += '<path d="M'+(74-o)+',89 L94,106 L97,'+L+' L'+(73-o)+','+L+' L'+(71-o)+',118 Z"'+st+'/>';
+      out += '<path d="M'+(126+o)+',89 L106,106 L103,'+L+' L'+(127+o)+','+L+' L'+(129+o)+',118 Z"'+st+'/>';
+      if(/blazer/.test(n)) out += line('M80,91 L90,118 L95,112') + line('M120,91 L110,118 L105,112');
+      if(/cardigan/.test(n)) [118,134,150].forEach(function(y){ if(y < L) out += '<circle cx="95" cy="'+y+'" r="1.6" fill="rgba(0,0,0,.35)"/>'; });
+    }
+    return out;
+  }
+
+  function demoFigure(item, show){
+    var skin = "#F6DCC8", hair = "#EBCB7A", hairDk = "#D2AA52";
+    return '<svg class="fig" viewBox="0 0 200 370" role="img" aria-label="Demo figure: blonde, fair skin'+(show?', wearing '+escapeHtml(item.name):'')+'">' +
+      '<defs><pattern id="dmPlaid" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#F1CF4E"/><rect y="5" width="14" height="3" fill="#2E2A26" opacity=".5"/><rect x="5" width="3" height="14" fill="#2E2A26" opacity=".5"/><rect y="11" width="14" height="1" fill="#fff" opacity=".6"/><rect x="11" width="1" height="14" fill="#fff" opacity=".6"/></pattern></defs>' +
+      '<path d="M76,40 Q74,18 100,16 Q126,18 124,40 L131,134 Q100,144 69,134 Z" fill="'+hairDk+'"/>' +
+      '<path d="M80,205 L99,205 L97,350 L88,350 Z" fill="'+skin+'"/><path d="M101,205 L120,205 L112,350 L103,350 Z" fill="'+skin+'"/>' +
+      '<ellipse cx="91" cy="354" rx="10" ry="5" fill="#F4F1EC" stroke="#CFC8BD"/><ellipse cx="109" cy="354" rx="10" ry="5" fill="#F4F1EC" stroke="#CFC8BD"/>' +
+      '<path d="M74,92 L64,100 L58,150 L55,200 Q58,207 63,202 L66,152 L74,118 Z" fill="'+skin+'"/>' +
+      '<path d="M126,92 L136,100 L142,150 L145,200 Q142,207 137,202 L134,152 L126,118 Z" fill="'+skin+'"/>' +
+      '<path d="M80,90 Q100,100 120,90 L124,118 L122,170 L78,170 L76,118 Z" fill="#F7F4EF"/>' +
+      '<path d="M78,168 L122,168 L124,212 L102,212 L100,196 L98,212 L76,212 Z" fill="#C9CCD3"/>' +
+      '<rect x="93" y="68" width="14" height="24" rx="4" fill="'+skin+'"/>' +
+      (show ? garmentSVG(item) : '') +
+      '<ellipse cx="100" cy="50" rx="19" ry="23" fill="'+skin+'"/>' +
+      '<path d="M89,45 Q93,43 96,45 M104,45 Q107,43 111,45" fill="none" stroke="#B08A4A" stroke-width="1.3"/>' +
+      '<circle cx="93" cy="50" r="1.7" fill="#3B5B7A"/><circle cx="107" cy="50" r="1.7" fill="#3B5B7A"/>' +
+      '<circle cx="89" cy="58" r="3.5" fill="#F2A9A0" opacity=".45"/><circle cx="111" cy="58" r="3.5" fill="#F2A9A0" opacity=".45"/>' +
+      '<path d="M95,63 Q100,66.5 105,63 Q100,64.5 95,63 Z" fill="#D9837F" stroke="#D9837F" stroke-width="1.2"/>' +
+      '<path d="M80,46 Q80,25 100,25 Q120,25 120,46 Q113,33 100,32 Q88,32 80,46 Z" fill="'+hair+'"/>' +
+      '<path d="M81,38 Q75,80 71,130 L82,128 Q84,82 85,48 Z" fill="'+hair+'"/><path d="M119,38 Q125,80 129,130 L118,128 Q116,82 115,48 Z" fill="'+hair+'"/>' +
+    '</svg>';
+  }
+
+  function fitChips(item){
+    var p = state.profile;
+    if(!p) return "";
+    var h = "", hr = HEIGHT_RULES[heightBand(p.heightCm)];
+    if(shapeFit(item,p)>0) h += '<span class="chip chip-match">Shape ✓</span>';
+    var c = colorFit(item.family,p);
+    if(c>=2) h += '<span class="chip chip-match">Skin tone ✓</span>';
+    else if(c<0) h += '<span class="chip chip-warn">Strong for '+SKIN_LABEL[p.skinDepth].toLowerCase()+' skin</span>';
+    var hf = heightFit(item,p);
+    if(hf>0) h += '<span class="chip chip-match">Height ✓</span>';
+    else if(hf<0) h += '<span class="chip chip-warn">Not ideal for '+hr.label.toLowerCase()+'</span>';
+    return h;
+  }
+
+  function whyLook(look){
+    var p = state.profile;
+    if(!p) return "";
+    var bt = BODY_TYPES[p.bodyType], hr = HEIGHT_RULES[heightBand(p.heightCm)];
+    var accent = look.map(function(i){ return i.family; }).filter(function(f){ return f!=="neutral"; })[0];
+    var skin = SKIN_LABEL[p.skinDepth].toLowerCase();
+    var colorWhy = !accent ? "all neutrals, an easy base for "+skin+" skin" :
+      colorFit(accent,p)>=2 ? FAMILY_LABEL[accent].toLowerCase()+" tones flatter your "+UNDERTONE_LABEL[p.undertone] :
+      colorFit(accent,p)<0 ? FAMILY_LABEL[accent].toLowerCase()+" is strong for "+skin+" skin, so it is balanced with neutrals" :
+      FAMILY_LABEL[accent].toLowerCase()+" accent, kept light against your skin";
+    return '<p class="score-note"><b>Shape:</b> '+bt.label+' &middot; <b>Skin:</b> '+colorWhy+' &middot; <b>Height:</b> '+hr.label+' ('+p.heightText+')</p>';
+  }
+
+  function buildOutfit(closet, excludeIds, bodyType){
+    var pick = pickBest;
+    excludeIds = excludeIds || [];
+    var pool = closet.filter(function(i){ return excludeIds.indexOf(i.id) === -1; });
+    if(pool.length < 2) pool = closet;
+    var dresses = byCat(pool,"dress"), tops = byCat(pool,"top"), bottoms = byCat(pool,"bottom"),
+        outer = byCat(pool,"outerwear"), shoes = byCat(pool,"shoes"), acc = byCat(pool,"accessory");
+    var preferDress = bodyType && BODY_TYPES[bodyType] && BODY_TYPES[bodyType].preferCategory === "dress";
+
+    for(var attempt=0; attempt<40; attempt++){
+      var base = [];
+      var dressChance = preferDress ? 0.7 : 0.3;
+      var useDress = dresses.length && (Math.random() < dressChance || tops.length===0 || bottoms.length===0);
+      if(useDress){
+        base = [pick(dresses)];
+      } else if(tops.length && bottoms.length){
+        base = [pick(tops), pick(bottoms)];
+      } else if(dresses.length){
+        base = [pick(dresses)];
+      } else {
+        continue;
+      }
+      if(outer.length && Math.random() < 0.55){
+        var withOuter = base.concat([pick(outer)]);
+        if(compatibleSet(withOuter)) base = withOuter;
+      }
+      if(!compatibleSet(base)) continue;
+
+      var full = base.slice();
+      if(shoes.length){
+        var withShoes = full.concat([pick(shoes)]);
+        if(compatibleSet(withShoes)) full = withShoes;
+      }
+      if(acc.length && Math.random() < 0.7){
+        var withAcc = full.concat([pick(acc)]);
+        if(compatibleSet(withAcc)) full = withAcc;
+      }
+      return full;
+    }
+    return null;
+  }
+
+  function vibeLabel(items){
+    var fams = {};
+    items.forEach(function(i){ if(i.family!=="neutral") fams[i.family] = (fams[i.family]||0)+1; });
+    var keys = Object.keys(fams);
+    if(keys.length === 0) return "Neutral & Classic";
+    var top = keys.sort(function(a,b){ return fams[b]-fams[a]; })[0];
+    var map = { warm:"Warm & Grounded", cool:"Cool & Crisp", bold:"Bold Statement" };
+    return map[top] || "Neutral & Classic";
+  }
+
+  // ---------- rendering ----------
+  var screenEl, dotsEl, tabbarEl, toastEl;
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[c];
+    });
+  }
+
+  function thumbMarkup(item){
+    if(item.photo){
+      return '<img src="'+item.photo+'" alt="">';
+    }
+    return icon(item.category, FAMILY_COLOR[item.family]);
+  }
+
+  function renderDots(){
+    var steps = 5;
+    var current = state.phase === "mirror-idle" ? 1 :
+                  state.phase === "mirror-scan" ? 3 :
+                  state.phase === "mirror-result" ? 4 : 5;
+    if(state.phase === "app"){
+      dotsEl.innerHTML = "";
+      return;
+    }
+    var html = "";
+    for(var i=1;i<=steps;i++){
+      var cls = i < current ? "done" : (i === current ? "active" : "");
+      html += '<span class="dot '+cls+'"></span>';
+    }
+    dotsEl.innerHTML = html;
+  }
+
+  function renderTabbar(){
+    if(state.phase !== "app"){ tabbarEl.hidden = true; return; }
+    tabbarEl.hidden = false;
+    var tabs = [["closet","Closet"],["today","Today"],["shop","Shop"],["saved","Saved"],["upgrade","Upgrade"]];
+    tabbarEl.innerHTML = tabs.map(function(t){
+      var active = state.appTab === t[0];
+      return '<button class="tab'+(active?' active':'')+'" onclick="DressMe.setTab(\''+t[0]+'\')">' +
+        navIcon(t[0]) + '<span>'+t[1]+'</span></button>';
+    }).join("");
+  }
+
+  function screenMirrorIdle(){
+    return '' +
+      '<h1 class="screen-title">Stand in front<br>of your mirror</h1>' +
+      '<p class="screen-sub">The Dress Me mirror reads your body shape, skin tone and height, then suggests a look from your own closet &mdash; and where to shop for more.</p>' +
+      '<p class="score-note" style="margin:-8px 0 14px;">Demo scan: the &#8217;90s <i>Clueless</i> look &mdash; golden blonde, fair skin with a warm undertone, 5&#8242;6&#8243;.</p>' +
+      '<div class="mirror-frame">' + silhouette() + '</div>' +
+      '<label class="consent"><input type="checkbox" id="consentBox" checked> I agree to a quick private style scan. Photos stay on my device and I can delete them anytime (per CITRA data rules).</label>' +
+      '<button class="btn btn-primary" onclick="DressMe.beginScan()">Begin Scan</button>';
+  }
+
+  function screenMirrorScan(){
+    var msg = SCAN_STEPS[state.scanStep % SCAN_STEPS.length];
+    return '' +
+      '<h1 class="screen-title">Scanning…</h1>' +
+      '<p class="screen-sub">Hold still &mdash; this takes a few seconds.</p>' +
+      '<div class="mirror-frame">' + silhouette() + '<div class="scanline"></div>' +
+      '<div class="scan-status">'+msg+'</div></div>';
+  }
+
+  function screenMirrorResult(){
+    var pickItems = state.todayLook || [];
+    var p = state.profile, bt = BODY_TYPES[p.bodyType], hr = HEIGHT_RULES[heightBand(p.heightCm)];
+    return '' +
+      '<h1 class="screen-title">Here’s your<br>look for today</h1>' +
+      '<div class="result-card">' +
+        '<div class="result-label">Your Scan &middot; '+p.label+'</div>' +
+        '<div class="profile-grid">' +
+          '<div><small>Body shape</small><b>'+bt.label+'</b></div>' +
+          '<div><small>Height</small><b>'+p.heightText+'</b></div>' +
+          '<div><small>Skin tone</small><b>'+SKIN_LABEL[p.skinDepth]+', '+p.undertone+'</b></div>' +
+          '<div><small>Hair</small><b>'+p.hair+'</b></div>' +
+        '</div>' +
+        '<p style="font-size:.78rem;color:var(--text-dim);margin:10px 0 0;">'+bt.tip+' '+hr.tip+'</p>' +
+      '</div>' +
+      '<div class="result-card">' +
+        '<div class="result-label">Best Colors On You &middot; '+p.season+'</div>' +
+        '<div class="swatchrow">' + p.palette.map(function(c){ return '<div class="swatch"><div class="swatch-dot" style="background:'+c[1]+'"></div><span>'+c[0]+'</span></div>'; }).join("") + '</div>' +
+      '</div>' +
+      '<div class="result-card">' +
+        '<div class="result-label">Color Combos For You</div>' + comboList(p) +
+        '<p class="score-note">Skip: '+p.avoidColors+'.</p>' +
+      '</div>' +
+      '<div class="result-card">' +
+        '<div class="result-label">Today’s Pick</div>' +
+        '<p class="result-value">'+pickItems.map(function(i){return i.name;}).join(" + ")+'</p>' +
+        '<div class="pick-row">' +
+          pickItems.map(function(i){
+            return '<div class="pick-item">'+thumbMarkup(i)+'<span>'+escapeHtml(i.name)+'</span></div>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<button class="btn btn-primary" onclick="DressMe.sendToPhone()">Send Outfit to Phone →</button>';
+  }
+
+  function outfitPieceMarkup(item){
+    return '<div class="outfit-piece">' +
+      '<div class="thumb">'+thumbMarkup(item)+'</div>' +
+      '<div class="pname">'+escapeHtml(item.name)+'</div>' +
+      familyChip(item.family) +
+    '</div>';
+  }
+
+  function screenToday(){
+    var look = state.todayLook;
+    if(!look || !look.length){
+      return '' +
+        '<h1 class="screen-title">Today’s Look</h1>' +
+        '<div class="empty">' + navIcon("today") +
+        '<p>No look yet. Tap below to let Dress Me style you from your closet.</p></div>' +
+        '<button class="btn btn-primary" onclick="DressMe.shuffle()">Create Today’s Look</button>';
+    }
+    var btNote = whyLook(look);
+    return '' +
+      '<h1 class="screen-title">Today’s Look</h1>' +
+      '<div class="today-hero">' +
+        '<span class="vibe-tag">'+vibeLabel(look)+'</span>' +
+        '<div class="outfit-row">' + look.map(outfitPieceMarkup).join("") + '</div>' +
+        btNote +
+      '</div>' +
+      '<div class="btnrow">' +
+        '<button class="btn btn-ghost" onclick="DressMe.shuffle()">Shuffle</button>' +
+        '<button class="btn btn-primary" onclick="DressMe.saveLook()">Save This Look</button>' +
+      '</div>';
+  }
+
+  function screenCloset(){
+    var grid = state.closet.map(function(item){
+      return '<div class="garment-card">' +
+        '<button class="rm-btn" onclick="DressMe.removeItem(\''+item.id+'\')" aria-label="Remove">×</button>' +
+        '<div class="garment-thumb">'+thumbMarkup(item)+'</div>' +
+        '<div class="garment-name">'+escapeHtml(item.name)+'</div>' +
+        '<div class="chiprow">' +
+          '<span class="chip chip-cat">'+CATEGORY_LABEL[item.category]+'</span>' +
+          familyChip(item.family) +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    var photoThumb = state.pendingPhoto ? '<img src="'+state.pendingPhoto+'" alt="">' : icon("top","#9AA3C4");
+
+    return '' +
+      '<h1 class="screen-title">My Closet</h1>' +
+      '<p class="screen-sub">'+state.closet.length+' items saved</p>' +
+      '<details class="add-card">' +
+        '<summary>+ Add an item</summary>' +
+        '<div class="field"><label for="itName">Name</label><input type="text" id="itName" placeholder="e.g. Olive Linen Shirt"></div>' +
+        '<div class="field"><label for="itCat">Category</label><select id="itCat">' +
+          '<option value="top">Top</option><option value="bottom">Bottom</option><option value="dress">Dress</option>' +
+          '<option value="outerwear">Outerwear</option><option value="shoes">Shoes</option><option value="accessory">Accessory</option>' +
+        '</select></div>' +
+        '<div class="field"><label for="itFam">Color family</label><select id="itFam">' +
+          '<option value="neutral">Neutral (navy, cream, black, beige)</option>' +
+          '<option value="warm">Warm (gold, camel, rust, blush)</option>' +
+          '<option value="cool">Cool (sky blue, teal, lavender)</option>' +
+          '<option value="bold">Bold (emerald, red, fuchsia)</option>' +
+        '</select></div>' +
+        '<div class="file-row">' +
+          '<div class="file-thumb">'+photoThumb+'</div>' +
+          '<label class="file-label">Choose photo<input type="file" accept="image/*" id="itPhoto" onchange="DressMe.handlePhoto(event)"></label>' +
+        '</div>' +
+        '<div class="field"><button class="btn btn-primary" onclick="DressMe.addItem()">Add to Closet</button></div>' +
+      '</details>' +
+      '<div class="closet-grid">' + grid + '</div>';
+  }
+
+  function screenSaved(){
+    if(!state.savedLooks.length){
+      return '<h1 class="screen-title">Saved Looks</h1>' +
+        '<div class="empty">' + navIcon("saved") +
+        '<p>No looks saved yet &mdash; go to Today and tap Save This Look.</p></div>';
+    }
+    var cards = state.savedLooks.slice().reverse().map(function(look){
+      var thumbs = look.items.slice(0,3).map(function(i){
+        return '<div class="thumb">'+thumbMarkup(i)+'</div>';
+      }).join("");
+      return '<div class="saved-card">' +
+        '<div class="saved-thumbs">'+thumbs+'</div>' +
+        '<div class="saved-meta">' +
+          '<div class="snames">'+look.items.map(function(i){return i.name;}).join(" + ")+'</div>' +
+          '<div class="sdate">SAVED '+look.date+'</div>' +
+        '</div>' +
+        '<button class="rm-btn" style="position:static" onclick="DressMe.removeLook(\''+look.id+'\')" aria-label="Remove">×</button>' +
+      '</div>';
+    }).join("");
+    return '<h1 class="screen-title">Saved Looks</h1>' + cards;
+  }
+
+  function storeItemRow(store, item, idx, showStore){
+    return '<div class="store-item">' +
+      '<div class="si-thumb">'+icon(item.category, FAMILY_COLOR[item.family])+'</div>' +
+      '<div class="si-meta">' +
+        '<div class="si-name">'+escapeHtml(item.name)+'</div>' +
+        '<div class="si-sub">'+(showStore?'<span class="chip chip-cat">'+store.name+'</span>':'')+familyChip(item.family)+fitChips(item)+'</div>' +
+      '</div>' +
+      '<div class="si-right">' +
+        '<span class="si-price">KD '+item.price+'</span>' +
+        '<button class="btn btn-sm btn-ghost" onclick="DressMe.openTryOn(\''+store.id+'\','+idx+')">Preview</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function storeSection(store){
+    var sub = store.kind === "instore" ? store.location : store.shipping;
+    var kindLabel = store.kind === "instore" ? "IN-STORE · KUWAIT" : "ONLINE";
+    return '<div class="store-head"><span class="store-name">'+store.name+'</span><span class="chip chip-kind">'+kindLabel+'</span></div>' +
+      '<p class="store-sub">'+sub+'</p>' +
+      store.items.map(function(it,idx){ return { it:it, idx:idx, sc:itemScore(it,state.profile) }; })
+        .sort(function(a,b){ return b.sc-a.sc; })
+        .map(function(r){ return storeItemRow(store,r.it,r.idx); }).join("");
+  }
+
+  function screenShop(){
+    if(state.shopPreview) return screenTryOn();
+    var p = state.profile;
+    if(!p){
+      return '<h1 class="screen-title">Shop For You</h1>' +
+        '<div class="empty">'+navIcon("shop")+'<p>Scan at the mirror first so Dress Me can read your body shape, skin tone and height, then match you with real pieces from Kuwait stores and online.</p></div>';
+    }
+    var b = BODY_TYPES[p.bodyType], hr = HEIGHT_RULES[heightBand(p.heightCm)];
+    var chips = b.flatters.map(function(f){ return '<span class="chip chip-flatter">'+f+'</span>'; }).join("");
+    var all = [];
+    STORES.forEach(function(s){ s.items.forEach(function(it,idx){ all.push({ s:s, it:it, idx:idx, sc:itemScore(it,p) }); }); });
+    all.sort(function(a,b2){ return b2.sc-a.sc; });
+    var top = all.slice(0,3).map(function(x){ return storeItemRow(x.s, x.it, x.idx, true); }).join("");
+    var stores = STORES.map(storeSection).join('<div class="store-divider"></div>');
+    return '<h1 class="screen-title">Picked for your<br>shape, skin &amp; height</h1>' +
+      '<div class="result-card">' +
+        '<div class="result-label">'+b.label+' &middot; '+SKIN_LABEL[p.skinDepth]+', '+p.undertone+' &middot; '+hr.label+'</div>' +
+        '<p style="margin:6px 0 10px;font-size:.82rem;color:var(--paper);">'+b.tip+'</p>' +
+        '<div class="chiprow">'+chips+'</div>' +
+        '<p class="score-note">'+hr.tip+'</p>' +
+      '</div>' +
+      '<div class="result-card"><div class="result-label">Color combos to shop for</div>'+comboList(p)+'</div>' +
+      '<div class="store-head"><span class="store-name">Top matches for you</span><span class="chip chip-kind">ALL STORES</span></div>' +
+      '<p class="store-sub">Ranked on body shape + skin tone + height</p>' + top +
+      '<div class="store-divider"></div>' +
+      stores;
+  }
+
+  function screenTryOn(){
+    var ref = state.shopPreview;
+    var store = STORES.filter(function(s){ return s.id===ref.storeId; })[0];
+    var item = store.items[ref.idx];
+    var bt = state.bodyType ? BODY_TYPES[state.bodyType] : null;
+    return '<h1 class="screen-title">AI Fit Preview</h1>' +
+      '<p class="screen-sub">Her scan photo stays still while Dress Me fits the shop item onto her shape. Tap Before to compare.</p>' +
+      '<div class="mirror-frame tryon-frame">' +
+        demoFigure(item, !state.previewBefore) +
+        (state.previewBefore ? '' : '<div class="scanline once"></div>') +
+        '<div class="concept-badge">AI FIT PREVIEW</div>' +
+        '<div class="scan-status">'+(state.previewBefore ? 'BEFORE &middot; SCAN PHOTO' : 'WEARING &middot; '+escapeHtml(item.name).toUpperCase())+'</div>' +
+      '</div>' +
+      '<div class="segmented">' +
+        '<button class="'+(state.previewBefore?"on":"")+'" onclick="DressMe.setBefore(true)">Before</button>' +
+        '<button class="'+(!state.previewBefore?"on":"")+'" onclick="DressMe.setBefore(false)">With item</button>' +
+      '</div>' +
+      '<div class="result-card">' +
+        '<div class="result-label">'+store.name+' · KD '+item.price+'</div>' +
+        '<p class="result-value">'+escapeHtml(item.name)+'</p>' +
+        '<div class="chiprow" style="margin-top:8px">'+fitChips(item)+'</div>' +
+        (bt ? '<p style="font-size:.78rem;color:var(--text-dim);margin:6px 0 0;">'+bt.tip+'</p>' : '') +
+      '</div>' +
+      '<button class="btn btn-ghost" onclick="DressMe.closeTryOn()">← Back to Shop</button>';
+  }
+
+  function screenUpgrade(){
+    var monthly = state.pricePeriod === "monthly";
+    var priceHtml = monthly ?
+      '<div class="pprice">KD 1.5 <span>/ month</span></div>' :
+      '<div class="pprice">KD 12 <span>/ year &middot; save 33%</span></div>';
+    return '' +
+      '<h1 class="screen-title">Upgrade your styling</h1>' +
+      '<div class="pricing-card">' +
+        '<span class="ptier">Free</span>' +
+        '<div class="pprice">KD 0</div>' +
+        '<ul class="pfeat"><li>'+check()+'Digital closet, unlimited photos</li><li>'+check()+'1 outfit suggestion per day</li></ul>' +
+        '<button class="btn btn-ghost" disabled>Current Plan</button>' +
+      '</div>' +
+      '<div class="pricing-card featured">' +
+        '<span class="ptier ptier-gold">Premium</span>' +
+        '<div class="segmented">' +
+          '<button class="'+(monthly?"on":"")+'" onclick="DressMe.setPeriod(\'monthly\')">Monthly</button>' +
+          '<button class="'+(!monthly?"on":"")+'" onclick="DressMe.setPeriod(\'yearly\')">Yearly</button>' +
+        '</div>' +
+        priceHtml +
+        '<ul class="pfeat"><li>'+check("var(--gold)")+'Unlimited daily outfit ideas</li><li>'+check("var(--gold)")+'Shopping matches from Kuwait &amp; online stores</li><li>'+check("var(--gold)")+'Event &amp; occasion looks</li></ul>' +
+        '<button class="btn btn-primary" onclick="DressMe.toast(\'This is a demo — no real payment taken 💛\')">Upgrade &mdash; '+(monthly?"KD 1.5/mo":"KD 12/yr")+'</button>' +
+      '</div>' +
+      '<div class="pricing-card">' +
+        '<span class="ptier">Smart Mirror</span>' +
+        '<div class="pprice">KD 650</div>' +
+        '<ul class="pfeat"><li>'+check()+'Full-length mirror + body scan</li><li>'+check()+'1-year warranty &amp; setup help</li></ul>' +
+        '<button class="btn btn-ghost" onclick="DressMe.toast(\'This is a demo — no real payment taken 💛\')">Pre-order &mdash; KD 650</button>' +
+      '</div>';
+  }
+  function check(color){ return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(color||"var(--lilac)")+'" stroke-width="2.4" stroke-linecap="round"><polyline points="4,13 9,18 20,6"/></svg>'; }
+
+  function render(){
+    renderDots();
+    renderTabbar();
+    var html;
+    if(state.phase === "mirror-idle") html = screenMirrorIdle();
+    else if(state.phase === "mirror-scan") html = screenMirrorScan();
+    else if(state.phase === "mirror-result") html = screenMirrorResult();
+    else {
+      if(state.appTab === "today") html = screenToday();
+      else if(state.appTab === "closet") html = screenCloset();
+      else if(state.appTab === "shop") html = screenShop();
+      else if(state.appTab === "saved") html = screenSaved();
+      else html = screenUpgrade();
+    }
+    screenEl.innerHTML = html;
+    screenEl.scrollTop = 0;
+  }
+
+  // ---------- actions ----------
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  var scanTimer = null;
+  function beginScan(){
+    state.phase = "mirror-scan";
+    state.scanStep = 0;
+    render();
+    scanTimer = setInterval(function(){
+      state.scanStep++;
+      if(state.scanStep >= SCAN_STEPS.length){
+        clearInterval(scanTimer);
+        state.profile = DEMO_PROFILE;
+        state.bodyType = DEMO_PROFILE.bodyType;
+        state.todayLook = bestOutfit();
+        state.phase = "mirror-result";
+        render();
+        return;
+      }
+      render();
+    }, 750);
+  }
+
+  function sendToPhone(){
+    state.phase = "app";
+    state.appTab = "today";
+    render();
+    toast("Outfit saved to your closet ✓");
+  }
+
+  function setTab(tab){ state.appTab = tab; state.shopPreview = null; render(); }
+
+  function shuffle(){
+    var exclude = state.todayLook ? state.todayLook.map(function(i){ return i.id; }) : [];
+    var next = buildOutfit(state.closet, exclude, state.bodyType) || buildOutfit(state.closet, [], state.bodyType);
+    if(!next){ toast("Add a few more items to get outfit ideas"); return; }
+    state.todayLook = next;
+    render();
+  }
+
+  function saveLook(){
+    if(!state.todayLook) return;
+    state.savedLooks.push({ id: uid(), items: state.todayLook, date: new Date().toLocaleDateString(undefined,{month:"short", day:"numeric"}) });
+    saveStore();
+    toast("Look saved ✓");
+  }
+
+  function removeLook(id){
+    state.savedLooks = state.savedLooks.filter(function(l){ return l.id !== id; });
+    saveStore();
+    render();
+  }
+
+  function handlePhoto(ev){
+    var file = ev.target.files && ev.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 360;
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.pendingPhoto = canvas.toDataURL("image/jpeg", 0.82);
+        render();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addItem(){
+    var name = (document.getElementById("itName").value || "").trim();
+    var category = document.getElementById("itCat").value;
+    var family = document.getElementById("itFam").value;
+    if(!name){ toast("Give your item a name first"); return; }
+    state.closet.push({ id: uid(), name: name, category: category, family: family, photo: state.pendingPhoto });
+    state.pendingPhoto = null;
+    saveStore();
+    render();
+    toast("Added to your closet ✓");
+  }
+
+  function removeItem(id){
+    state.closet = state.closet.filter(function(i){ return i.id !== id; });
+    if(state.todayLook) state.todayLook = state.todayLook.filter(function(i){ return i.id !== id; });
+    saveStore();
+    render();
+  }
+
+  function setPeriod(p){ state.pricePeriod = p; render(); }
+  function openTryOn(storeId, idx){ state.shopPreview = { storeId: storeId, idx: idx }; state.previewBefore = false; render(); }
+  function setBefore(b){ state.previewBefore = b; render(); }
+  function closeTryOn(){ state.shopPreview = null; render(); }
+
+  window.DressMe = {
+    beginScan: beginScan,
+    sendToPhone: sendToPhone,
+    setTab: setTab,
+    shuffle: shuffle,
+    saveLook: saveLook,
+    removeLook: removeLook,
+    handlePhoto: handlePhoto,
+    addItem: addItem,
+    removeItem: removeItem,
+    setPeriod: setPeriod,
+    openTryOn: openTryOn,
+    closeTryOn: closeTryOn,
+    setBefore: setBefore,
+    toast: toast
+  };
+
+  function start(){
+    screenEl = document.getElementById("screen");
+    dotsEl = document.getElementById("dots");
+    tabbarEl = document.getElementById("tabbar");
+    toastEl = document.getElementById("toast");
+    render();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+<script>
+  // Offline support once installed on the home screen
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+</script>
+</body>
+</html>
